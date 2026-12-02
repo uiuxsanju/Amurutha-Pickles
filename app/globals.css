@@ -79,9 +79,10 @@ nav a:hover{opacity:1;color:var(--yellow)}
 @media(max-width:780px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .pcard:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(11,107,23,.14)}
-.pimg{position:relative;aspect-ratio:1;background:var(--soft);overflow:hidden}
-.pimg img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
-.pcard:hover .pimg img{transform:scale(1.06)}
+.pimg{position:relative;aspect-ratio:1;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,light-dark(#fff8d6,#1d3a24) 0,light-dark(#f3ecd2,#11241a) 70%)}
+.pimg::before{content:"";position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle,var(--yellow) 2px,transparent 2.6px) 0 0/12px 12px;-webkit-mask:radial-gradient(circle,transparent 66%,#000 67%);mask:radial-gradient(circle,transparent 66%,#000 67%);opacity:.8}
+.pimg img{position:relative;width:80%;height:80%;object-fit:cover;border-radius:50%;box-shadow:0 14px 28px rgba(60,30,0,.28),0 0 0 4px #fff;transition:transform .4s}
+.pcard:hover .pimg img{transform:scale(1.05) rotate(-3deg)}
 .vtag{position:absolute;top:10px;left:10px;background:#fff;border-radius:6px;padding:4px}
 .dot{width:16px;height:16px;border:2px solid currentColor;border-radius:3px;display:grid;place-items:center;flex:none}
 .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
