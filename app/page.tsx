@@ -3,19 +3,23 @@ import { CartProvider } from '@/components/CartContext';
 import Header from '@/components/Header';
 import { Icon, IconSprite } from '@/components/Icons';
 import Menu from '@/components/Menu';
-import { PRODUCTS, WHATSAPP_DISPLAY, img, waLink } from '@/lib/products';
+import ProductCard from '@/components/ProductCard';
+import { BY_ID, NON_VEG, PRODUCTS, VEG, WHATSAPP_DISPLAY, img, rupees, waLink } from '@/lib/products';
+
+const signature = ['aavakaya', 'gongura', 'maagaya', 'gongura-pandumirchi', 'chicken-boneless', 'mutton-boneless', 'prawns', 'fish-koramen'];
 
 const promises = [
-  { icon: 'shield', title: 'No preservatives', sub: 'Nothing artificial, ever', short: 'No preservatives' },
-  { icon: 'leaf', title: '100% natural', sub: 'Real produce and spices', short: '100% natural ingredients' },
-  { icon: 'heart', title: 'Homemade', sub: 'Made by hand, with love', short: 'Homemade with love' },
+  { icon: 'shield', title: 'No preservatives', sub: 'Nothing artificial goes into any jar.' },
+  { icon: 'leaf', title: '100% natural', sub: 'Real produce, real spices, salt and oil.' },
+  { icon: 'heart', title: 'Homemade with love', sub: 'Made by hand in a home kitchen, the Telugu way.' },
 ] as const;
 
-const steps = [
-  { t: 'Choose your pickles', d: 'Pick ½ kg or 1 kg for each pickle and add it to your cart.' },
-  { t: 'Send on WhatsApp', d: `Your cart becomes a ready-made order message to ${WHATSAPP_DISPLAY}.` },
-  { t: 'We confirm and deliver', d: 'We reply on WhatsApp to confirm your order, payment and delivery.' },
+const cats = [
+  { id: 'veg', name: 'Veg pickles', te: 'శాకాహార పచ్చళ్ళు', img: 'gongura-pandumirchi', items: VEG, desc: 'Aavakaya, Gongura, Maagaya, Pandumirchi and more' },
+  { id: 'nonveg', name: 'Non-veg pickles', te: 'మాంసాహార పచ్చళ్ళు', img: 'chicken-boneless', items: NON_VEG, desc: 'Chicken, Mutton, Prawns and Fish pickles' },
 ];
+
+const minPrice = (list: typeof VEG) => Math.min(...list.map((p) => p.half));
 
 export default function Home() {
   return (
@@ -23,48 +27,94 @@ export default function Home() {
       <IconSprite />
       <Header />
 
+      {/* HERO */}
       <section className="hero band" id="top">
         <div className="hgrid wrap">
           <div className="hcopy">
+            <p className="eyebrow">Authentic homemade Telugu pickles</p>
+            <h1>Taste of Amma&apos;s kitchen, in every jar</h1>
             <p className="te big">అమ్మ! ఆవకాయ.. అమృతం!</p>
-            <h1>Homemade Telugu pickles, the way Amma makes them</h1>
             <p className="lead">
-              Fresh produce, real spices and old family recipes. {PRODUCTS.length} veg and non-veg pickles, made by hand
-              at home and ordered straight on WhatsApp.
+              {PRODUCTS.length} traditional veg and non-veg pickles, made by hand with no preservatives. Pick your
+              favourites and order straight on WhatsApp.
             </p>
             <div className="ctas">
-              <a className="btn btn-y" href="#menu">See the menu</a>
-              <a className="btn btn-ghost" href={waLink()} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn-y" href="#shop">Shop now</a>
+              <a className="btn btn-ghost" href="#categories">Explore categories</a>
+              <a className="btn btn-wa" href={waLink('Hello Amurutha Pickles! I would like to place an order.')} target="_blank" rel="noopener noreferrer">
                 <Icon name="wa" />
                 Order on WhatsApp
               </a>
             </div>
-            <ul className="promise">
-              {promises.map((p) => (
-                <li key={p.icon}>
-                  <Icon name={p.icon} className="" />
-                  {p.short}
-                </li>
-              ))}
-            </ul>
           </div>
-          <div className="pot" aria-hidden="true">
-            <div className="ring" />
-            <div className="disc">
-              <img src={img('hero-pot')} alt="" />
-            </div>
-            <div className="tag">
-              <span>
-                <b>{PRODUCTS.length}</b>pickles
-              </span>
-            </div>
+          <div className="collage" aria-hidden="true">
+            <div className="c1"><img src={img('hero-pot')} alt="" /></div>
+            <div className="c2"><img src={img('hero-bowl')} alt="" /></div>
+            <div className="c3"><img src={img('aavakaya')} alt="" /></div>
+            <div className="seal"><img src={img('logo')} alt="" /></div>
           </div>
         </div>
       </section>
 
+      {/* PROMO BANNER */}
+      <a className="promo band" href="#shop">
+        <div className="wrap promo-in">
+          <span className="te">తెలుగింటి పచ్చళ్ళు</span>
+          <b>Veg pickles from {rupees(minPrice(VEG))} · Non-veg from {rupees(minPrice(NON_VEG))}</b>
+          <span className="arrow">Shop now →</span>
+        </div>
+      </a>
+
+      {/* SIGNATURE */}
+      <section className="band" id="signature">
+        <div className="wrap">
+          <div className="sechead">
+            <div>
+              <h2>Our signature pickles</h2>
+              <p>The classics every Telugu home keeps on the table.</p>
+            </div>
+            <a className="viewall" href="#shop">View all →</a>
+          </div>
+          <div className="pgrid">
+            {signature.map((id) => (
+              <ProductCard key={id} p={BY_ID[id]} tag={id === 'aavakaya' ? 'అమృతం' : undefined} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CATEGORIES */}
+      <section className="band soft" id="categories">
+        <div className="wrap">
+          <div className="sechead">
+            <div>
+              <h2>Shop our categories</h2>
+              <p>Two kinds of pickles, one homemade taste.</p>
+            </div>
+          </div>
+          <div className="cats">
+            {cats.map((c) => (
+              <a key={c.id} className={`cat-tile ${c.id}`} href={`#${c.id}`}>
+                <img src={img(c.img)} alt="" />
+                <div>
+                  <span className="count">{c.items.length} pickles</span>
+                  <h3>{c.name}</h3>
+                  <span className="te">{c.te}</span>
+                  <p>{c.desc}</p>
+                  <span className="from">From {rupees(minPrice(c.items))} / ½ kg</span>
+                  <span className="explore">Explore →</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FULL SHOP */}
       <Menu />
 
-      <section className="story band" id="story">
+      {/* ABOUT */}
+      <section className="story band" id="about">
         <div className="sgrid wrap">
           <img src={img('hero-bowl')} alt="A bowl of red pickle with dried chillies, garlic and lemon" />
           <div>
@@ -87,52 +137,53 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band" id="how">
-        <div className="wrap">
-          <h2>Ordering takes a minute</h2>
-          <div className="steps">
-            {steps.map((s, i) => (
-              <div className="step" key={s.t}>
-                <i>{i + 1}</i>
-                <b>{s.t}</b>
-                <p>{s.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="cta band" id="contact">
-        <div className="ctagrid wrap">
+      {/* HELP */}
+      <section className="band" id="contact">
+        <div className="wrap help">
           <div>
-            <h2>Traditional flavours for every meal</h2>
+            <h2>Need help with your order?</h2>
+            <p>Ask us about sizes, delivery or a bulk order. We reply on WhatsApp.</p>
             <div className="phone">{WHATSAPP_DISPLAY}</div>
           </div>
-          <a
-            className="btn btn-wa"
-            href={waLink('Hello Amurutha Pickles! I would like to place an order.')}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="btn btn-wa" href={waLink('Hello Amurutha Pickles! I have a question about my order.')} target="_blank" rel="noopener noreferrer">
             <Icon name="wa" />
             Chat on WhatsApp
           </a>
         </div>
       </section>
 
-      <footer className="band" style={{ paddingBlock: 28 }}>
-        <div className="fgrid wrap">
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+      {/* FOOTER */}
+      <footer className="band">
+        <div className="wrap fcols">
+          <div className="fbrand">
             <img src={img('logo')} alt="" />
-            <div>
-              <b style={{ color: '#fff' }}>Amurutha Pickles</b>
-              <div className="te" style={{ color: 'var(--yellow)' }}>అమ్మ! ఆవకాయ.. అమృతం!</div>
-            </div>
+            <b>Amurutha Pickles</b>
+            <span className="te">అమ్మ! ఆవకాయ.. అమృతం!</span>
+            <p>Homemade Telugu pickles with no preservatives, made with love.</p>
           </div>
           <div>
-            Orders on WhatsApp: <b style={{ color: '#fff', whiteSpace: 'nowrap' }}>{WHATSAPP_DISPLAY}</b>
+            <h5>Quick links</h5>
+            <a href="#top">Home</a>
+            <a href="#shop">Shop</a>
+            <a href="#about">About us</a>
+            <a href="#contact">Contact</a>
+          </div>
+          <div>
+            <h5>Categories</h5>
+            <a href="#veg">Veg pickles</a>
+            <a href="#nonveg">Non-veg pickles</a>
+            <a href="#signature">Signature pickles</a>
+          </div>
+          <div>
+            <h5>Order</h5>
+            <p>WhatsApp: <b className="nw">{WHATSAPP_DISPLAY}</b></p>
+            <a className="btn btn-wa" href={waLink()} target="_blank" rel="noopener noreferrer">
+              <Icon name="wa" />
+              Order on WhatsApp
+            </a>
           </div>
         </div>
+        <div className="wrap fbottom">© {new Date().getFullYear()} Amurutha Pickles. All rights reserved.</div>
       </footer>
 
       <CartDrawer />
