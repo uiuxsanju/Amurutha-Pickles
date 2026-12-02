@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
-// On GitHub Pages the site lives at /amurutha-pickles. Set BASE_PATH="" for a custom domain or Vercel.
-const basePath = process.env.BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/amurutha-pickles' : '');
+// BASE_PATH is the folder the site is served from. The GitHub Pages workflow sets it
+// automatically (e.g. /amurutha-pickles). Leave it unset for Vercel, Netlify or a custom domain.
+const basePath = (process.env.BASE_PATH || '').replace(/\/$/, '');
 
 const nextConfig = {
   output: 'export',

@@ -19,7 +19,13 @@ export function IconSprite() {
 
 export function Icon({ name, className = 'wa-ico', size }: { name: 'wa' | 'leaf' | 'shield' | 'heart'; className?: string; size?: number }) {
   return (
-    <svg className={className} style={size ? { width: size, height: size } : undefined} aria-hidden="true">
+    <svg
+      className={className}
+      width={size ?? 22}
+      height={size ?? 22}
+      style={size ? { width: size, height: size } : undefined}
+      aria-hidden="true"
+    >
       <use href={`#${name}`} />
     </svg>
   );

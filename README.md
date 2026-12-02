@@ -15,7 +15,7 @@ Every push to `main` builds a static export and deploys it with `.github/workflo
 One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
 Live at https://uiuxsanju.github.io/amurutha-pickles/
 
-For a custom domain or Vercel, build with `BASE_PATH=""` so pages are served from `/`.
+The workflow sets the site folder (`BASE_PATH`) automatically. On Vercel, Netlify or a custom domain nothing needs setting: the site is served from `/`.
 
 ## Where things are
 - `lib/products.ts` – product list, prices, Telugu names and the WhatsApp number
