@@ -4,7 +4,7 @@ export type Product = { id: string; name: string; telugu: string; half: number; 
 
 // Real product photos with a transparent background, shown whole instead of in a round frame.
 const CUTOUTS: Record<string, string> = Object.fromEntries(
-  ['aavakaya', 'maagaya', 'gongura', 'gongura-pandumirchi', 'cabbage', 'chicken-boneless', 'mutton-boneless', 'prawns', 'fish'].map(
+  ['aavakaya', 'maagaya', 'gongura', 'gongura-pandumirchi', 'cabbage', 'chicken-boneless', 'mutton-boneless', 'prawns', 'fish', 'fish-koramen', 'chicken-bone', 'mutton-bone'].map(
     (id) => [id, `${id}-cut.webp`]
   )
 );
