@@ -3,7 +3,11 @@ export type Category = 'veg' | 'nonveg';
 export type Product = { id: string; name: string; telugu: string; half: number; kilo: number; cat: Category; cutout?: string };
 
 // Real product photos with a transparent background, shown whole instead of in a round frame.
-const CUTOUTS: Record<string, string> = { aavakaya: `aavakaya-cut.webp` };
+const CUTOUTS: Record<string, string> = Object.fromEntries(
+  ['aavakaya', 'maagaya', 'gongura', 'gongura-pandumirchi', 'cabbage', 'chicken-boneless', 'mutton-boneless', 'prawns', 'fish'].map(
+    (id) => [id, `${id}-cut.webp`]
+  )
+);
 
 export const WHATSAPP_NUMBER = '919182758342';
 export const WHATSAPP_DISPLAY = '+91 91827 58342';
