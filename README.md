@@ -2,14 +2,24 @@
 
 అమ్మ! ఆవకాయ.. అమృతం! – తెలుగింటి పచ్చళ్ళు
 
-Website for Amurutha homemade Telugu pickles. Customers browse 22 veg and non-veg pickles, choose ½ kg or 1 kg, and order on WhatsApp (+91 91827 58342), either one item at a time or as a combined cart order.
+Next.js website for Amurutha homemade Telugu pickles. Customers browse 22 veg and non-veg pickles, choose ½ kg or 1 kg, and order on WhatsApp (+91 91827 58342), either one item at a time or as a combined cart order.
 
-## Files
-- `index.html` – the whole site (HTML, CSS and JavaScript in one file)
-- `img/` – logo and product photos, named by product (e.g. `gongura.jpg`). Replace a photo by saving a new image with the same name.
+## Run locally
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
 
-## Run or host
-Open `index.html` in a browser. To put it online for free, enable **GitHub Pages** in this repository's Settings → Pages, with the `main` branch and `/ (root)` folder.
+## Deploy (GitHub Pages)
+Every push to `main` builds a static export and deploys it with `.github/workflows/deploy.yml`.
+One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
+Live at https://uiuxsanju.github.io/amurutha-pickles/
 
-## Change prices or products
-Edit the `V` (veg) and `N` (non-veg) lists near the bottom of `index.html`. The WhatsApp number is the `WA` value in the same script.
+For a custom domain or Vercel, build with `BASE_PATH=""` so pages are served from `/`.
+
+## Where things are
+- `lib/products.ts` – product list, prices, Telugu names and the WhatsApp number
+- `components/` – header, menu cards, cart (saved in the browser) and the WhatsApp order drawer
+- `app/page.tsx` – page sections (hero, story, how to order, contact)
+- `app/globals.css` – all styling (green and turmeric-yellow brand palette)
+- `public/img/` – logo and product photos, named by product id (e.g. `gongura.jpg`). Replace a photo by saving a new image with the same name.
