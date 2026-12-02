@@ -16,6 +16,8 @@ type Cart = {
   remove: (i: number) => void;
   toast: string | null;
   showToast: (m: string) => void;
+  query: string;
+  setQuery: (q: string) => void;
 };
 
 const Ctx = createContext<Cart | null>(null);
@@ -28,6 +30,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     try {
@@ -81,8 +84,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       remove,
       toast,
       showToast: setToast,
+      query,
+      setQuery,
     }),
-    [lines, open, add, setQty, remove, toast]
+    [lines, open, add, setQty, remove, toast, query]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

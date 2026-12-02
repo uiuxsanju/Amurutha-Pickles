@@ -1,17 +1,21 @@
 import type { Metadata, Viewport } from 'next';
+import CartDrawer from '@/components/CartDrawer';
+import { CartProvider } from '@/components/CartContext';
+import Footer from '@/components/Footer';
+import Header from '@/components/Header';
 import './globals.css';
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 export const metadata: Metadata = {
-  title: 'Amurutha Pickles | Homemade Telugu Pickles',
+  title: 'Amurutha Pickles | Homemade Andhra Pickles, Order on WhatsApp',
   description:
-    'Amurutha Pickles: authentic homemade Telugu veg and non-veg pickles. No preservatives, 100% natural. Order on WhatsApp.',
+    'Authentic homemade Telugu pickles: Aavakaya, Gongura, Chicken, Mutton, Prawns and more. No preservatives, 100% natural. ½ kg and 1 kg. Order on WhatsApp.',
   icons: { icon: `${base}/img/logo.jpg` },
   openGraph: {
     title: 'Amurutha Pickles',
-    description: 'అమ్మ! ఆవకాయ.. అమృతం! Homemade Telugu pickles. Order on WhatsApp.',
-    images: [`${base}/img/hero-pot.jpg`],
+    description: 'అమ్మ! ఆవకాయ.. అమృతం! Homemade Andhra pickles. Order on WhatsApp.',
+    images: [`${base}/img/hero-bowl.jpg`],
   },
 };
 
@@ -19,7 +23,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#8B1E16',
+  themeColor: '#881E16',
+  colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -30,11 +35,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&family=Ramabhadra&family=Mandali&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <CartProvider>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+          <CartDrawer />
+        </CartProvider>
+      </body>
     </html>
   );
 }

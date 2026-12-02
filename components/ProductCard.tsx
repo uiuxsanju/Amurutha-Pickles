@@ -1,18 +1,32 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
-import { img, price, rupees, sizeLabel, sizeText, waLink, type Product, type Size } from '@/lib/products';
+import { img, price, quickOrder, rupees, sizeLabel, type Product, type Size } from '@/lib/products';
 import { useCart } from './CartContext';
 import { Icon } from './Icons';
+
+export function VegMark({ cat }: { cat: Product['cat'] }) {
+  return <span className={`vmark ${cat}`} title={cat === 'veg' ? 'Veg' : 'Non-veg'} aria-label={cat === 'veg' ? 'Veg' : 'Non-veg'} />;
+}
+
+export function SizeSelect({ p, s, setS }: { p: Product; s: Size; setS: (s: Size) => void }) {
+  return (
+    <div className="sizes" role="radiogroup" aria-label="Weight">
+      {(['h', 'k'] as Size[]).map((k) => (
+        <button key={k} role="radio" aria-checked={s === k} onClick={() => setS(k)}>
+          {sizeLabel(k)}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function ProductCard({ p, tag }: { p: Product; tag?: string }) {
   const { add, showToast } = useCart();
   const [s, setS] = useState<Size>('h');
   const [added, setAdded] = useState(false);
-
-  const quick = waLink(
-    `Hello Amurutha Pickles! I would like to order:\n${p.name} pickle, ${sizeText(s)} x 1 = ${rupees(price(p, s))}\n\nPlease confirm availability and delivery.`
-  );
+  const href = `/product/${p.id}/`;
 
   const onAdd = () => {
     add(p.id, s, 1);
@@ -22,35 +36,26 @@ export default function ProductCard({ p, tag }: { p: Product; tag?: string }) {
   };
 
   return (
-    <article className={`pcard ${p.cat}`}>
-      <div className={`pimg${p.cutout ? ' cut' : ''}`}>
-        <img src={p.cutout ?? img(p.id)} alt={`${p.name} pickle`} loading="lazy" />
-        <span className="vtag" title={p.cat === 'veg' ? 'Veg' : 'Non-veg'}>
-          <span className="dot" />
-        </span>
-        {tag && <span className="ribbon">{tag}</span>}
-      </div>
+    <article className="pcard">
+      <Link href={href} className="pimg" aria-label={p.name}>
+        <img src={img(p.id)} alt={`${p.name} pickle`} loading="lazy" width={1000} height={1000} />
+        <VegMark cat={p.cat} />
+        {tag && <span className="ptag">{tag}</span>}
+      </Link>
       <div className="pbody">
-        <h4>
-          {p.name} <span className="te">({p.telugu})</span>
-        </h4>
-        <div className="pills" role="group" aria-label="Size">
-          {(['h', 'k'] as Size[]).map((k) => (
-            <button key={k} aria-pressed={s === k} onClick={() => setS(k)}>
-              {sizeLabel(k)}
-            </button>
-          ))}
+        <Link href={href} className="pname">
+          <h3>{p.name}</h3>
+          <span className="te">{p.telugu}</span>
+        </Link>
+        <div className="pprice">
+          {rupees(price(p, s))}
+          <small> / {sizeLabel(s)}</small>
         </div>
-        <div className="prow">
-          <div className="pp">
-            {rupees(price(p, s))}
-            <small>/ {sizeLabel(s)}</small>
-          </div>
-          <button className={`btn addb${added ? ' ok' : ''}`} onClick={onAdd} aria-label={`Add ${p.name} to cart`}>
-            {added ? 'Added ✓' : 'Add'}
-          </button>
-        </div>
-        <a className="quick" href={quick} target="_blank" rel="noopener noreferrer">
+        <SizeSelect p={p} s={s} setS={setS} />
+        <button className={`btn btn-primary btn-block${added ? ' ok' : ''}`} onClick={onAdd}>
+          {added ? 'Added to cart ✓' : 'Add to cart'}
+        </button>
+        <a className="pwa" href={quickOrder(p, s)} target="_blank" rel="noopener noreferrer">
           <Icon name="wa" size={15} />
           Order on WhatsApp
         </a>

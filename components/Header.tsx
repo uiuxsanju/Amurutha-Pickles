@@ -1,59 +1,94 @@
 'use client';
 
-import { useState } from 'react';
-import { img } from '@/lib/products';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { WHATSAPP_DISPLAY, img, waLink } from '@/lib/products';
 import { useCart } from './CartContext';
+import { Icon } from './Icons';
 
-const links = [
-  ['#top', 'Home'],
-  ['#shop', 'Shop'],
-  ['#categories', 'Categories'],
-  ['#about', 'About us'],
-  ['#contact', 'Contact'],
+const nav: [string, string][] = [
+  ['/', 'Home'],
+  ['/#shop', 'All pickles'],
+  ['/#veg', 'Veg pickles'],
+  ['/#nonveg', 'Non-veg pickles'],
+  ['/#about', 'Our story'],
+  ['/#contact', 'Contact'],
 ];
 
 export default function Header() {
-  const { count, setOpen } = useCart();
+  const { count, setOpen, query, setQuery } = useCart();
   const [menu, setMenu] = useState(false);
+  const [text, setText] = useState(query);
+  const router = useRouter();
+  const path = usePathname();
+
+  useEffect(() => setText(query), [query]);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setQuery(text);
+    setMenu(false);
+    if (path !== '/') router.push('/#shop');
+    else document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <>
+    <header className="site-head">
       <div className="announce">
-        <span>Homemade with love</span>
-        <i aria-hidden="true">•</i>
-        <span>No preservatives</span>
-        <i aria-hidden="true">•</i>
-        <span>Order easily on WhatsApp</span>
+        <span>Homemade Andhra pickles · No preservatives · Order on WhatsApp {WHATSAPP_DISPLAY}</span>
       </div>
-      <header>
-        <div className="hd wrap">
-          <a className="brand" href="#top">
-            <img src={img('logo')} alt="Amurutha Pickles logo" />
+      <div className="head-main">
+        <div className="wrap head-row">
+          <button className="icon-btn burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+            <Icon name={menu ? 'close' : 'menu'} size={24} />
+          </button>
+          <Link className="brand" href="/" onClick={() => setMenu(false)}>
+            <img src={img('logo')} alt="" width={52} height={52} />
             <span>
               <b>Amurutha Pickles</b>
-              <small>తెలుగింటి పచ్చళ్ళు</small>
+              <small className="te">తెలుగింటి పచ్చళ్ళు</small>
             </span>
-          </a>
-          <nav aria-label="Main" className={menu ? 'open' : ''}>
-            {links.map(([h, l]) => (
-              <a key={h} href={h} onClick={() => setMenu(false)}>
-                {l}
-              </a>
-            ))}
-          </nav>
-          <button className="btn cartbtn" onClick={() => setOpen(true)} aria-label={`Open cart, ${count} items`}>
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M5 7h14l-1.5 12h-11L5 7Zm4 0V5a3 3 0 0 1 6 0v2" />
-            </svg>
-            <span className="cl">Cart</span>
-            <span className="n">{count}</span>
-          </button>
-          <button className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
-            <span />
-            <span />
-            <span />
-          </button>
+          </Link>
+          <form className="search" role="search" onSubmit={submit}>
+            <Icon name="search" size={18} />
+            <input
+              type="search"
+              placeholder="Search pickles, e.g. Gongura, Prawns"
+              aria-label="Search pickles"
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                if (!e.target.value) setQuery('');
+              }}
+            />
+            <button type="submit">Search</button>
+          </form>
+          <div className="head-actions">
+            <a className="head-wa" href={waLink()} target="_blank" rel="noopener noreferrer">
+              <Icon name="wa" size={20} />
+              <span>
+                <small>Order on WhatsApp</small>
+                <b>{WHATSAPP_DISPLAY}</b>
+              </span>
+            </a>
+            <button className="icon-btn cart-btn" onClick={() => setOpen(true)} aria-label={`Open cart, ${count} items`}>
+              <Icon name="bag" size={24} />
+              <span className="cart-n">{count}</span>
+              <span className="cart-l">Cart</span>
+            </button>
+          </div>
         </div>
-      </header>
-    </>
+      </div>
+      <nav className={`catnav${menu ? ' open' : ''}`} aria-label="Categories">
+        <div className="wrap">
+          {nav.map(([h, l]) => (
+            <Link key={h} href={h} onClick={() => setMenu(false)}>
+              {l}
+            </Link>
+          ))}
+        </div>
+      </nav>
+    </header>
   );
 }
