@@ -1,6 +1,9 @@
 export type Size = 'h' | 'k';
 export type Category = 'veg' | 'nonveg';
-export type Product = { id: string; name: string; telugu: string; half: number; kilo: number; cat: Category };
+export type Product = { id: string; name: string; telugu: string; half: number; kilo: number; cat: Category; cutout?: string };
+
+// Real product photos with a transparent background, shown whole instead of in a round frame.
+const CUTOUTS: Record<string, string> = { aavakaya: `aavakaya-cut.webp` };
 
 export const WHATSAPP_NUMBER = '919182758342';
 export const WHATSAPP_DISPLAY = '+91 91827 58342';
@@ -38,6 +41,9 @@ const nonVeg: [string, string, string, number, number][] = [
 export const VEG: Product[] = veg.map(([id, name, telugu]) => ({ id, name, telugu, half: 300, kilo: 600, cat: 'veg' }));
 export const NON_VEG: Product[] = nonVeg.map(([id, name, telugu, half, kilo]) => ({ id, name, telugu, half, kilo, cat: 'nonveg' }));
 export const PRODUCTS = [...VEG, ...NON_VEG];
+PRODUCTS.forEach((p) => {
+  if (CUTOUTS[p.id]) p.cutout = `${BASE}/img/${CUTOUTS[p.id]}`;
+});
 export const BY_ID: Record<string, Product> = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
 
 export const rupees = (n: number) => '₹' + n.toLocaleString('en-IN');

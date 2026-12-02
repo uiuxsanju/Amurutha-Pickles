@@ -182,3 +182,5 @@ footer{background:#04300b;color:#cfe0cc;font-size:15px;padding-bottom:calc(96px 
 .qty button{width:34px;height:100%;border:0;background:transparent;color:var(--ink);font:700 18px Manrope,sans-serif;cursor:pointer}
 .qty span{min-width:22px;text-align:center;font-weight:800}
 @media(max-width:520px){.brand b{font-size:18px;white-space:nowrap}.brand small{font-size:13px}.brand img{width:42px;height:42px}}
+.pimg.cut::before{opacity:.55}
+.pimg.cut img{width:92%;height:92%;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 14px 16px rgba(60,30,0,.3))}

@@ -23,8 +23,8 @@ export default function ProductCard({ p, tag }: { p: Product; tag?: string }) {
 
   return (
     <article className={`pcard ${p.cat}`}>
-      <div className="pimg">
-        <img src={img(p.id)} alt={`${p.name} pickle`} loading="lazy" />
+      <div className={`pimg${p.cutout ? ' cut' : ''}`}>
+        <img src={p.cutout ?? img(p.id)} alt={`${p.name} pickle`} loading="lazy" />
         <span className="vtag" title={p.cat === 'veg' ? 'Veg' : 'Non-veg'}>
           <span className="dot" />
         </span>
