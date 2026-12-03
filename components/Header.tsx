@@ -103,7 +103,8 @@ export default function Header() {
   return (
     <header className="site-head">
       <div className="announce">
-        <span>Homemade Andhra pickles · No preservatives · Order on WhatsApp {WHATSAPP_DISPLAY}</span>
+        <span className="ann-long">Homemade Andhra pickles · No preservatives · Order on WhatsApp {WHATSAPP_DISPLAY}</span>
+        <span className="ann-short">No preservatives · WhatsApp {WHATSAPP_DISPLAY}</span>
       </div>
       <div className="head-main">
         <div className="wrap head-row">
@@ -111,7 +112,7 @@ export default function Header() {
             <Icon name={menu ? 'close' : 'menu'} size={24} />
           </button>
           <Link className="brand" href="/" onClick={() => setMenu(false)}>
-            <img src={img('logo')} alt="" width={52} height={52} />
+            <img src={img('logo')} alt="Amurutha Pickles logo" width={80} height={80} />
             <span>
               <b>Amurutha Pickles</b>
               <small className="te">తెలుగింటి పచ్చళ్ళు</small>

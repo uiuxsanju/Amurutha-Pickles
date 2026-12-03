@@ -37,7 +37,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="fbar">
-        <div className="wrap">© {new Date().getFullYear()} Amurutha Pickles · తెలుగింటి పచ్చళ్ళు</div>
+        <div className="wrap">© {new Date().getFullYear()} Amurutha Pickles · <span className="te">తెలుగింటి పచ్చళ్ళు</span></div>
       </div>
     </footer>
   );

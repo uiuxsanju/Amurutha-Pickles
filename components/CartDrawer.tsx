@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { BY_ID, img, price, rupees, sizeLabel, sizeText, waLink } from '@/lib/products';
 import { lineTotal, useCart, type Line } from './CartContext';
@@ -25,6 +26,7 @@ export default function CartDrawer() {
   const [phone, setPhone] = useState('');
   const [addr, setAddr] = useState('');
   const closeRef = useRef<HTMLButtonElement>(null);
+  const onProduct = (usePathname() || '').includes('/product/');
 
   useEffect(() => {
     if (open) closeRef.current?.focus();
@@ -34,7 +36,7 @@ export default function CartDrawer() {
 
   return (
     <>
-      <a className="fab" href={href} target="_blank" rel="noopener noreferrer" aria-label={lines.length ? `Send order on WhatsApp, ${rupees(total)}` : 'Chat on WhatsApp'}>
+      <a className={`fab${onProduct && !lines.length ? ' fab-pdp' : ''}`} href={href} target="_blank" rel="noopener noreferrer" aria-label={lines.length ? `Send order on WhatsApp, ${rupees(total)}` : 'Chat on WhatsApp'}>
         <Icon name="wa" size={26} />
         {lines.length > 0 && <span>Send order · {rupees(total)}</span>}
       </a>
@@ -119,7 +121,7 @@ export default function CartDrawer() {
           </div>
         )}
       </aside>
-      <div className="toast" hidden={!toast} role="status">
+      <div className={`toast${open ? ' top' : ''}`} hidden={!toast} role="status">
         {toast}
       </div>
     </>

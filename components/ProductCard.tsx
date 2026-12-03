@@ -57,7 +57,7 @@ export default function ProductCard({ p, tag }: { p: Product; tag?: string }) {
         </button>
         <a className="pwa" href={quickOrder(p, s)} target="_blank" rel="noopener noreferrer">
           <Icon name="wa" size={15} />
-          Order on WhatsApp
+          <span className="pwa-l">Order on </span>WhatsApp
         </a>
       </div>
     </article>
