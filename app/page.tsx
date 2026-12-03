@@ -105,7 +105,7 @@ export default function Home() {
       <section className="band sand" id="about">
         <div className="wrap about">
           <div className="about-img">
-            <img src={img('hero-pot')} alt="Homemade pickle in a clay pot" width={896} height={816} loading="lazy" />
+            <img src={img('our-story')} alt="Homemade pickle in a clay bowl with a pickle jar, chilli powder, garlic and dried red chillies" width={1199} height={1312} loading="lazy" />
           </div>
           <div className="about-copy">
             <SectionHead title="Our story" te="దేశీ రుచులు.. ఇంటి వంటలు" align="left" />

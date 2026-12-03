@@ -197,7 +197,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;color:var(--maroon);line-heigh
 
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
-.about-img img{width:100%;border-radius:var(--r);aspect-ratio:896/816;object-fit:cover}
+.about-img img{width:100%;border-radius:var(--r);aspect-ratio:1199/1312;object-fit:cover;box-shadow:0 10px 30px rgba(48,32,24,.12)}
 .about-copy p{color:var(--ink);margin:0 0 14px;max-width:36em}
 .about-points{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px}
 .about-points li{display:flex;gap:14px;align-items:flex-start;color:var(--gold);background:rgba(255,255,255,.6);border:1px solid #E6D3B5;border-radius:var(--r);padding:14px 16px}
