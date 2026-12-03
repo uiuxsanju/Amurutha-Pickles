@@ -19,7 +19,16 @@ const minHalf = (l: typeof VEG) => Math.min(...l.map((p) => p.half));
 export default function Home() {
   return (
     <>
-      <section className="hero" style={{ backgroundImage: `url(${img('hero-bowl')})` }}>
+      <section className="hero">
+        <div className="hero-banner">
+          <img
+            src={img('hero-banner')}
+            alt="Homemade Andhra pickle in a clay bowl with pickle jars, red chillies and Warli art"
+            width={1672}
+            height={941}
+            fetchPriority="high"
+          />
+        </div>
         <div className="wrap hero-in">
           <div className="hero-copy">
             <p className="te hero-te">అమ్మ! ఆవకాయ.. అమృతం!</p>

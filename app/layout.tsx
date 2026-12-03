@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Amurutha Pickles',
     description: 'అమ్మ! ఆవకాయ.. అమృతం! Homemade Andhra pickles. Order on WhatsApp.',
-    images: [`${base}/img/hero-bowl.jpg`],
+    images: [`${base}/img/hero-banner.jpg`],
   },
 };
 
