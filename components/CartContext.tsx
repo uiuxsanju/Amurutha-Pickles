@@ -14,6 +14,7 @@ type Cart = {
   add: (id: string, s: Size, q: number) => void;
   setQty: (i: number, q: number) => void;
   remove: (i: number) => void;
+  clear: () => void;
   toast: string | null;
   showToast: (m: string) => void;
   query: string;
@@ -70,6 +71,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const setQty = useCallback((i: number, q: number) => {
     setLines((prev) => prev.map((l, j) => (j === i ? { ...l, q: Math.max(1, Math.min(50, q)) } : l)));
   }, []);
+  const clear = useCallback(() => setLines([]), []);
   const remove = useCallback((i: number) => setLines((prev) => prev.filter((_, j) => j !== i)), []);
 
   const value = useMemo<Cart>(
@@ -82,12 +84,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       add,
       setQty,
       remove,
+      clear,
       toast,
       showToast: setToast,
       query,
       setQuery,
     }),
-    [lines, open, add, setQty, remove, toast, query]
+    [lines, open, add, setQty, remove, clear, toast, query]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

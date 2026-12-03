@@ -52,16 +52,20 @@ function orderMessage(lines: Line[], total: number, d: Details) {
 }
 
 export default function CartDrawer() {
-  const { lines, count, total, open, setOpen, setQty, remove, toast, showToast } = useCart();
+  const { lines, count, total, open, setOpen, setQty, remove, clear, toast, showToast } = useCart();
   const [step, setStep] = useState<'cart' | 'details'>('cart');
   const [d, setD] = useState<Details>(EMPTY);
   const [tried, setTried] = useState(false);
+  const [sent, setSent] = useState<{ href: string; total: number; jars: number } | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onProduct = (usePathname() || '').includes('/product/');
 
   useEffect(() => {
     if (open) closeRef.current?.focus();
-    else setStep('cart');
+    else {
+      setStep('cart');
+      setSent(null);
+    }
   }, [open]);
 
   useEffect(() => {
@@ -112,14 +116,16 @@ export default function CartDrawer() {
       <aside className="drawer" hidden={!open} aria-label="Your cart" role="dialog" aria-modal="true">
         <div className="dhead">
           <div>
-            {step === 'details' && (
+            {step === 'details' && !sent && (
               <button className="dback" onClick={() => goTo('cart')}>
                 ← Back to cart
               </button>
             )}
-            <h2>{step === 'cart' ? 'Your cart' : 'Delivery details'}</h2>
+            <h2>{sent && !lines.length ? 'Order sent' : step === 'cart' ? 'Your cart' : 'Delivery details'}</h2>
             <span>
-              {step === 'cart'
+              {sent && !lines.length
+                ? 'Your cart is now empty'
+                : step === 'cart'
                 ? `${count} ${count === 1 ? 'item' : 'items'}`
                 : 'Step 2 of 2 · We need these to deliver your order'}
             </span>
@@ -129,7 +135,23 @@ export default function CartDrawer() {
           </button>
         </div>
         <div className="dbody">
-          {step === 'details' && lines.length > 0 ? (
+          {sent && !lines.length ? (
+            <div className="sent">
+              <div className="sent-tick" aria-hidden="true">✓</div>
+              <h3>Thank you! Your order is ready in WhatsApp</h3>
+              <p>
+                We&apos;ve opened WhatsApp with your order of {sent.jars} {sent.jars === 1 ? 'jar' : 'jars'} for{' '}
+                <b>{rupees(sent.total)}</b>. Please tap <b>Send</b> there, and we&apos;ll confirm delivery and payment on chat.
+              </p>
+              <a className="btn btn-wa btn-block" href={sent.href} target="_blank" rel="noopener noreferrer">
+                <Icon name="wa" />
+                Didn&apos;t open? Open WhatsApp again
+              </a>
+              <Link className="btn btn-outline btn-block" href="/#shop" onClick={() => setOpen(false)}>
+                Continue shopping
+              </Link>
+            </div>
+          ) : step === 'details' && lines.length > 0 ? (
             <div className="checkout">
               <div className="fields">
                 <label className="full">
@@ -259,7 +281,13 @@ export default function CartDrawer() {
                       setTimeout(() => document.querySelector('.ferr')?.closest('label')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30);
                       return;
                     }
-                    showToast('Opening WhatsApp with your order…');
+                    // WhatsApp opens in a new tab with the order; then empty the cart here.
+                    setSent({ href, total, jars: count });
+                    setTried(false);
+                    setTimeout(() => {
+                      clear();
+                      setStep('cart');
+                    }, 300);
                   }}
                 >
                   <Icon name="wa" />
