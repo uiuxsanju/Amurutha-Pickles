@@ -19,7 +19,10 @@ export default function Menu() {
         setF(h);
         setQuery('');
         document.getElementById('shop')?.scrollIntoView();
-      } else if (h === 'shop') setF('all');
+      } else if (h === 'shop') {
+        setF('all');
+        document.getElementById('shop')?.scrollIntoView();
+      }
     };
     sync();
     window.addEventListener('hashchange', sync);

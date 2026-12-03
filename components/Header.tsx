@@ -35,6 +35,15 @@ export default function Header() {
   const path = usePathname();
 
   const [focus, setFocus] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // On phones the category chips tuck away while scrolling down to save space.
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 240);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   const [hi, setHi] = useState(-1);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -101,16 +110,13 @@ export default function Header() {
   };
 
   return (
-    <header className="site-head">
+    <header className={`site-head${scrolled ? ' scrolled' : ''}`}>
       <div className="announce">
         <span className="ann-long">Homemade Andhra pickles · No preservatives · Order on WhatsApp {WHATSAPP_DISPLAY}</span>
         <span className="ann-short">No preservatives · WhatsApp {WHATSAPP_DISPLAY}</span>
       </div>
       <div className="head-main">
         <div className="wrap head-row">
-          <button className="icon-btn burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
-            <Icon name={menu ? 'close' : 'menu'} size={24} />
-          </button>
           <Link className="brand" href="/" onClick={() => setMenu(false)}>
             <img src={img('logo')} alt="Amurutha Pickles logo" width={80} height={80} />
             <span>
@@ -198,7 +204,22 @@ export default function Header() {
       <nav className={`catnav${menu ? ' open' : ''}`} aria-label="Categories">
         <div className="wrap">
           {nav.map(([h, l]) => (
-            <Link key={h} href={h} onClick={() => setMenu(false)}>
+            <Link
+              key={h}
+              href={h}
+              onClick={(e) => {
+                setMenu(false);
+                // On the home page, jump straight to the section and pick the right tab.
+                const hash = h.split('#')[1];
+                if (path !== '/' || !hash) return;
+                e.preventDefault();
+                if (window.location.hash === '#' + hash) {
+                  document.getElementById(hash)?.scrollIntoView();
+                  window.dispatchEvent(new HashChangeEvent('hashchange'));
+                }
+                else window.location.hash = hash;
+              }}
+            >
               {l}
             </Link>
           ))}
