@@ -25,12 +25,17 @@ export default function Header() {
 
   useEffect(() => setText(query), [query]);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setQuery(text);
-    setMenu(false);
+  const goToResults = () => {
     if (path !== '/') router.push('/#shop');
     else document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setQuery(text.trim());
+    setMenu(false);
+    (document.activeElement as HTMLElement | null)?.blur();
+    goToResults();
   };
 
   return (
@@ -50,7 +55,7 @@ export default function Header() {
               <small className="te">తెలుగింటి పచ్చళ్ళు</small>
             </span>
           </Link>
-          <form className="search" role="search" onSubmit={submit}>
+          <form className="search" role="search" action="#shop" onSubmit={submit}>
             <Icon name="search" size={18} />
             <input
               type="search"
@@ -58,8 +63,10 @@ export default function Header() {
               aria-label="Search pickles"
               value={text}
               onChange={(e) => {
-                setText(e.target.value);
-                if (!e.target.value) setQuery('');
+                const v = e.target.value;
+                setText(v);
+                // Results update as you type when the shop list is on this page.
+                if (path === '/' || !v) setQuery(v.trim());
               }}
             />
             <button type="submit">Search</button>

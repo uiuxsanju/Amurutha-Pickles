@@ -26,6 +26,11 @@ export default function Menu() {
     return () => window.removeEventListener('hashchange', sync);
   }, [setQuery]);
 
+  // A search always looks through every pickle, not just the open tab.
+  useEffect(() => {
+    if (query) setF('all');
+  }, [query]);
+
   const base = f === 'veg' ? VEG : f === 'nonveg' ? NON_VEG : PRODUCTS;
   const list = base.filter((p) => matches(p, query));
 
