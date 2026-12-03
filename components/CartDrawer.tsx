@@ -7,53 +7,195 @@ import { BY_ID, img, price, rupees, sizeLabel, sizeText, waLink } from '@/lib/pr
 import { lineTotal, useCart, type Line } from './CartContext';
 import { Icon } from './Icons';
 
-function orderMessage(lines: Line[], total: number, name: string, phone: string, addr: string) {
-  const rows = lines.map(
-    (l, i) => `${i + 1}. ${BY_ID[l.id].name} pickle, ${sizeText(l.s)} x ${l.q} = ${rupees(lineTotal(l))}`
-  );
-  return (
-    `Hello Amurutha Pickles! I would like to place an order:\n\n${rows.join('\n')}\n\nTotal: ${rupees(total)}` +
-    (name ? `\n\nName: ${name}` : '') +
-    (phone ? `\nPhone: ${phone}` : '') +
-    (addr ? `\nAddress: ${addr}` : '') +
-    `\n\nPlease confirm my order.`
-  );
+type Details = { name: string; phone: string; address: string; city: string; pincode: string; notes: string };
+const EMPTY: Details = { name: '', phone: '', address: '', city: '', pincode: '', notes: '' };
+const DKEY = 'amurutha-details';
+
+const cleanPhone = (v: string) => v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+
+function check(d: Details) {
+  const e: Partial<Record<keyof Details, string>> = {};
+  if (d.name.trim().length < 2) e.name = 'Please enter your name';
+  if (!/^[6-9]\d{9}$/.test(cleanPhone(d.phone))) e.phone = 'Enter a 10-digit mobile number';
+  if (d.address.trim().length < 8) e.address = 'Enter house no., street and area';
+  if (d.city.trim().length < 2) e.city = 'Enter your town or city';
+  if (!/^[1-9]\d{5}$/.test(d.pincode.trim())) e.pincode = 'Enter a 6-digit pincode';
+  return e;
+}
+
+function orderMessage(lines: Line[], total: number, d: Details) {
+  const rows = lines.map((l, i) => {
+    const p = BY_ID[l.id];
+    return `${i + 1}. ${p.name} pickle\n    ${sizeText(l.s)} x ${l.q} @ ${rupees(price(p, l.s))} = *${rupees(lineTotal(l))}*`;
+  });
+  const items = lines.reduce((a, l) => a + l.q, 0);
+  const phone = cleanPhone(d.phone);
+  return [
+    '*NEW ORDER - Amurutha Pickles*',
+    '',
+    '*Order details*',
+    ...rows,
+    '------------------------------',
+    `Items: ${items} ${items === 1 ? 'jar' : 'jars'}`,
+    `*Total amount: ${rupees(total)}*`,
+    '',
+    '*Delivery details*',
+    `Name: ${d.name.trim()}`,
+    `Phone: +91 ${phone.slice(0, 5)} ${phone.slice(5)}`,
+    `Address: ${d.address.trim().replace(/\s*\n\s*/g, ', ')}`,
+    `City: ${d.city.trim()}`,
+    `Pincode: ${d.pincode.trim()}`,
+    ...(d.notes.trim() ? [`Note: ${d.notes.trim()}`] : []),
+    '',
+    'Please confirm my order, delivery charges and payment details. Thank you!',
+  ].join('\n');
 }
 
 export default function CartDrawer() {
   const { lines, count, total, open, setOpen, setQty, remove, toast, showToast } = useCart();
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [addr, setAddr] = useState('');
+  const [step, setStep] = useState<'cart' | 'details'>('cart');
+  const [d, setD] = useState<Details>(EMPTY);
+  const [tried, setTried] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onProduct = (usePathname() || '').includes('/product/');
 
   useEffect(() => {
     if (open) closeRef.current?.focus();
+    else setStep('cart');
   }, [open]);
 
-  const href = lines.length ? waLink(orderMessage(lines, total, name.trim(), phone.trim(), addr.trim())) : waLink();
+  useEffect(() => {
+    if (!lines.length) setStep('cart');
+  }, [lines.length]);
+
+  // Remember the customer's details on this device for next time.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DKEY) || 'null');
+      if (saved) setD({ ...EMPTY, ...saved });
+    } catch {}
+  }, []);
+  const set = (k: keyof Details) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const v = k === 'pincode' ? e.target.value.replace(/\D/g, '').slice(0, 6) : e.target.value;
+    setD((prev) => {
+      const next = { ...prev, [k]: v };
+      try {
+        localStorage.setItem(DKEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const errors = check(d);
+  const valid = Object.keys(errors).length === 0;
+  const err = (k: keyof Details) => (tried && errors[k] ? <em className="ferr">{errors[k]}</em> : null);
+  const href = lines.length && valid ? waLink(orderMessage(lines, total, d)) : waLink();
+  const goTo = (s: 'cart' | 'details') => {
+    setStep(s);
+    document.querySelector('.dbody')?.scrollTo(0, 0);
+  };
 
   return (
     <>
-      <a className={`fab${onProduct && !lines.length ? ' fab-pdp' : ''}`} href={href} target="_blank" rel="noopener noreferrer" aria-label={lines.length ? `Send order on WhatsApp, ${rupees(total)}` : 'Chat on WhatsApp'}>
-        <Icon name="wa" size={26} />
-        {lines.length > 0 && <span>Send order · {rupees(total)}</span>}
-      </a>
+      {lines.length ? (
+        <button className="fab" onClick={() => setOpen(true)} aria-label={`Review order, ${rupees(total)}`}>
+          <Icon name="wa" size={26} />
+          <span>Order · {rupees(total)}</span>
+        </button>
+      ) : (
+        <a className={`fab${onProduct ? ' fab-pdp' : ''}`} href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+          <Icon name="wa" size={26} />
+        </a>
+      )}
 
       <div className="scrim" hidden={!open} onClick={() => setOpen(false)} />
       <aside className="drawer" hidden={!open} aria-label="Your cart" role="dialog" aria-modal="true">
         <div className="dhead">
           <div>
-            <h2>Your cart</h2>
-            <span>{count} {count === 1 ? 'item' : 'items'}</span>
+            {step === 'details' && (
+              <button className="dback" onClick={() => goTo('cart')}>
+                ← Back to cart
+              </button>
+            )}
+            <h2>{step === 'cart' ? 'Your cart' : 'Delivery details'}</h2>
+            <span>
+              {step === 'cart'
+                ? `${count} ${count === 1 ? 'item' : 'items'}`
+                : 'Step 2 of 2 · We need these to deliver your order'}
+            </span>
           </div>
           <button ref={closeRef} className="icon-btn" onClick={() => setOpen(false)} aria-label="Close cart">
             <Icon name="close" size={22} />
           </button>
         </div>
         <div className="dbody">
-          {lines.length ? (
+          {step === 'details' && lines.length > 0 ? (
+            <div className="checkout">
+              <div className="fields">
+                <label className="full">
+                  Full name *
+                  <input autoComplete="name" value={d.name} onChange={set('name')} placeholder="e.g. Lakshmi Devi" aria-invalid={!!(tried && errors.name)} />
+                  {err('name')}
+                </label>
+                <label className="full">
+                  Mobile number *
+                  <span className="tel">
+                    <i>+91</i>
+                    <input type="tel" inputMode="numeric" autoComplete="tel-national" value={d.phone} onChange={set('phone')} placeholder="10-digit mobile number" maxLength={14} aria-invalid={!!(tried && errors.phone)} />
+                  </span>
+                  {err('phone')}
+                </label>
+                <label className="full">
+                  House no., street and area *
+                  <textarea autoComplete="street-address" value={d.address} onChange={set('address')} placeholder="e.g. 12-3-45, Gandhi Nagar, near Rama temple" aria-invalid={!!(tried && errors.address)} />
+                  {err('address')}
+                </label>
+                <label>
+                  Town / city *
+                  <input autoComplete="address-level2" value={d.city} onChange={set('city')} placeholder="e.g. Vijayawada" aria-invalid={!!(tried && errors.city)} />
+                  {err('city')}
+                </label>
+                <label>
+                  Pincode *
+                  <input inputMode="numeric" autoComplete="postal-code" value={d.pincode} onChange={set('pincode')} placeholder="6 digits" aria-invalid={!!(tried && errors.pincode)} />
+                  {err('pincode')}
+                </label>
+                <label className="full">
+                  Note for us (optional)
+                  <input value={d.notes} onChange={set('notes')} placeholder="e.g. less spicy, call before delivery" />
+                </label>
+              </div>
+
+              <div className="bill">
+                <h3>Bill summary</h3>
+                <table>
+                  <tbody>
+                    {lines.map((l) => {
+                      const p = BY_ID[l.id];
+                      return (
+                        <tr key={`${l.id}-${l.s}`}>
+                          <td>
+                            {p.name}
+                            <small>
+                              {sizeLabel(l.s)} × {l.q} @ {rupees(price(p, l.s))}
+                            </small>
+                          </td>
+                          <td>{rupees(lineTotal(l))}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td>Total amount ({count} {count === 1 ? 'jar' : 'jars'})</td>
+                      <td>{rupees(total)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+                <p className="bill-note">Delivery charges, if any, and payment details are confirmed with you on WhatsApp.</p>
+              </div>
+            </div>
+          ) : lines.length ? (
             lines.map((l, i) => {
               const p = BY_ID[l.id];
               return (
@@ -95,29 +237,37 @@ export default function CartDrawer() {
         </div>
         {lines.length > 0 && (
           <div className="dfoot">
-            <div className="fields">
-              <label>
-                Your name
-                <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Lakshmi" />
-              </label>
-              <label>
-                Phone
-                <input type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile" />
-              </label>
-              <label className="full">
-                Delivery address and pincode
-                <textarea autoComplete="street-address" value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="House no., street, city, pincode" />
-              </label>
-            </div>
             <div className="tot">
-              <span>Total</span>
+              <span>Total amount</span>
               <b>{rupees(total)}</b>
             </div>
-            <a className="btn btn-wa btn-block" href={href} target="_blank" rel="noopener noreferrer" onClick={() => showToast('Opening WhatsApp with your order…')}>
-              <Icon name="wa" />
-              Send order on WhatsApp
-            </a>
-            <p className="note">Your order opens in WhatsApp, ready to send. We confirm payment and delivery on chat.</p>
+            {step === 'cart' ? (
+              <button className="btn btn-primary btn-block" onClick={() => goTo('details')}>
+                Continue to delivery details →
+              </button>
+            ) : (
+              <>
+                <a
+                  className={`btn btn-wa btn-block${valid ? '' : ' is-off'}`}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    if (!valid) {
+                      e.preventDefault();
+                      setTried(true);
+                      setTimeout(() => document.querySelector('.ferr')?.closest('label')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30);
+                      return;
+                    }
+                    showToast('Opening WhatsApp with your order…');
+                  }}
+                >
+                  <Icon name="wa" />
+                  Place order on WhatsApp
+                </a>
+                <p className="note">WhatsApp opens with your full order and bill. Just tap send.</p>
+              </>
+            )}
           </div>
         )}
       </aside>
