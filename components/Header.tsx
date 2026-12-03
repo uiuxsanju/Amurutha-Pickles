@@ -2,10 +2,21 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { WHATSAPP_DISPLAY, img, waLink } from '@/lib/products';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BY_ID, PRODUCTS, WHATSAPP_DISPLAY, img, matches, rupees, waLink } from '@/lib/products';
 import { useCart } from './CartContext';
 import { Icon } from './Icons';
+
+const POPULAR = ['aavakaya', 'gongura', 'chicken-boneless', 'prawns'];
+
+const rank = (name: string, q: string) => {
+  const n = name.toLowerCase();
+  const t = q.trim().toLowerCase();
+  if (n.startsWith(t)) return 0;
+  if (n.split(' ').some((w) => w.startsWith(t))) return 1;
+  if (n.includes(t)) return 2;
+  return 3;
+};
 
 const nav: [string, string][] = [
   ['/', 'Home'],
@@ -23,7 +34,57 @@ export default function Header() {
   const router = useRouter();
   const path = usePathname();
 
+  const [focus, setFocus] = useState(false);
+  const [hi, setHi] = useState(-1);
+  const formRef = useRef<HTMLFormElement>(null);
+
   useEffect(() => setText(query), [query]);
+
+  const typed = text.trim();
+  const allMatches = useMemo(
+    () =>
+      typed
+        ? PRODUCTS.filter((p) => matches(p, typed)).sort((a, b) => rank(a.name, typed) - rank(b.name, typed))
+        : [],
+    [typed]
+  );
+  const suggestions = typed ? allMatches.slice(0, 6) : POPULAR.map((id) => BY_ID[id]).filter(Boolean);
+  const showList = focus;
+
+  useEffect(() => setHi(-1), [typed]);
+
+  // Close the suggestions when tapping anywhere outside the search box.
+  useEffect(() => {
+    if (!focus) return;
+    const away = (e: PointerEvent) => {
+      if (!formRef.current?.contains(e.target as Node)) setFocus(false);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [focus]);
+
+  const openProduct = (id: string) => {
+    setFocus(false);
+    setMenu(false);
+    (document.activeElement as HTMLElement | null)?.blur();
+    router.push(`/product/${id}/`);
+  };
+
+  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setFocus(true);
+      setHi((h) => Math.min(h + 1, suggestions.length - 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setHi((h) => Math.max(h - 1, -1));
+    } else if (e.key === 'Escape') {
+      setFocus(false);
+    } else if (e.key === 'Enter' && hi >= 0 && suggestions[hi]) {
+      e.preventDefault();
+      openProduct(suggestions[hi].id);
+    }
+  };
 
   const goToResults = () => {
     if (path !== '/') router.push('/#shop');
@@ -34,6 +95,7 @@ export default function Header() {
     e.preventDefault();
     setQuery(text.trim());
     setMenu(false);
+    setFocus(false);
     (document.activeElement as HTMLElement | null)?.blur();
     goToResults();
   };
@@ -55,21 +117,66 @@ export default function Header() {
               <small className="te">తెలుగింటి పచ్చళ్ళు</small>
             </span>
           </Link>
-          <form className="search" role="search" action="#shop" onSubmit={submit}>
+          <form ref={formRef} className="search" role="search" action="#shop" onSubmit={submit}>
             <Icon name="search" size={18} />
             <input
               type="search"
               placeholder="Search pickles, e.g. Gongura, Prawns"
               aria-label="Search pickles"
+              autoComplete="off"
+              role="combobox"
+              aria-expanded={showList}
+              aria-controls="search-suggest"
+              aria-autocomplete="list"
               value={text}
+              onFocus={() => setFocus(true)}
+              onKeyDown={onKey}
               onChange={(e) => {
                 const v = e.target.value;
                 setText(v);
+                setFocus(true);
                 // Results update as you type when the shop list is on this page.
                 if (path === '/' || !v) setQuery(v.trim());
               }}
             />
             <button type="submit">Search</button>
+            {showList && (
+              <div className="suggest" id="search-suggest" role="listbox">
+                <p className="suggest-h">{typed ? (allMatches.length ? 'Pickles' : '') : 'Popular pickles'}</p>
+                {typed && !allMatches.length && (
+                  <p className="suggest-none">No pickles match “{typed}”. Try Aavakaya, Gongura, Chicken or Prawns.</p>
+                )}
+                {suggestions.map((p, i) => (
+                  <Link
+                    key={p.id}
+                    href={`/product/${p.id}/`}
+                    role="option"
+                    aria-selected={i === hi}
+                    className={`suggest-item${i === hi ? ' on' : ''}`}
+                    onMouseEnter={() => setHi(i)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      openProduct(p.id);
+                    }}
+                  >
+                    <img src={img(p.id)} alt="" width={48} height={48} loading="lazy" />
+                    <span className="suggest-t">
+                      <b>{p.name}</b>
+                      <small className="te">{p.telugu}</small>
+                    </span>
+                    <span className="suggest-p">
+                      {rupees(p.half)}
+                      <small>/ ½ kg</small>
+                    </span>
+                  </Link>
+                ))}
+                {typed && allMatches.length > 0 && (
+                  <button type="submit" className="suggest-all">
+                    See all {allMatches.length} {allMatches.length === 1 ? 'result' : 'results'} for “{typed}” →
+                  </button>
+                )}
+              </div>
+            )}
           </form>
           <div className="head-actions">
             <a className="head-wa" href={waLink()} target="_blank" rel="noopener noreferrer">
