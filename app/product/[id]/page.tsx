@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const p = BY_ID[id];
   if (!p) return {};
   return {
-    title: `${p.name} pickle (${p.telugu}) | Amurutha Pickles`,
+    title: `${p.name} pickle (${p.telugu}) | Amma Avakaya Amrutham`,
     description: `${p.desc} Homemade, no preservatives. ½ kg and 1 kg. Order on WhatsApp.`,
     openGraph: { images: [img(p.id)] },
   };

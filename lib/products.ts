@@ -56,7 +56,7 @@ export const waLink = (text?: string) =>
   `https://wa.me/${WHATSAPP_NUMBER}` + (text ? `?text=${encodeURIComponent(text)}` : '');
 export const quickOrder = (p: Product, s: Size, q = 1) =>
   waLink(
-    `Hello Amurutha Pickles! I would like to order:\n${p.name} pickle, ${sizeText(s)} x ${q} = ${rupees(price(p, s) * q)}\n\nPlease confirm availability and delivery.`
+    `Hello Amma Avakaya Amrutham! I would like to order:\n${p.name} pickle, ${sizeText(s)} x ${q} = ${rupees(price(p, s) * q)}\n\nPlease confirm availability and delivery.`
   );
 export const matches = (p: Product, q: string) => {
   const t = q.trim().toLowerCase();

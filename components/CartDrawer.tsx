@@ -31,7 +31,7 @@ function orderMessage(lines: Line[], total: number, d: Details) {
   const items = lines.reduce((a, l) => a + l.q, 0);
   const phone = cleanPhone(d.phone);
   return [
-    '*NEW ORDER - Amurutha Pickles*',
+    '*NEW ORDER - Amma Avakaya Amrutham*',
     '',
     '*Order details*',
     ...rows,

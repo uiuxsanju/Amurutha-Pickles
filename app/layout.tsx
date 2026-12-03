@@ -8,12 +8,12 @@ import './globals.css';
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 export const metadata: Metadata = {
-  title: 'Amurutha Pickles | Homemade Andhra Pickles, Order on WhatsApp',
+  title: 'Amma Avakaya Amrutham | Homemade Andhra Pickles, Order on WhatsApp',
   description:
     'Authentic homemade Telugu pickles: Aavakaya, Gongura, Chicken, Mutton, Prawns and more. No preservatives, 100% natural. ½ kg and 1 kg. Order on WhatsApp.',
   icons: { icon: `${base}/img/logo.jpg` },
   openGraph: {
-    title: 'Amurutha Pickles',
+    title: 'Amma Avakaya Amrutham',
     description: 'అమ్మ! ఆవకాయ.. అమృతం! Homemade Andhra pickles. Order on WhatsApp.',
     images: [`${base}/img/hero-banner.jpg`],
   },

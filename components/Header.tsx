@@ -118,10 +118,10 @@ export default function Header() {
       <div className="head-main">
         <div className="wrap head-row">
           <Link className="brand" href="/" onClick={() => setMenu(false)}>
-            <img src={img('logo')} alt="Amurutha Pickles logo" width={80} height={80} />
+            <img src={img('logo')} alt="Amma Avakaya Amrutham logo" width={80} height={80} />
             <span>
-              <b>Amurutha Pickles</b>
-              <small className="te">తెలుగింటి పచ్చళ్ళు</small>
+              <b>Amma Avakaya Amrutham</b>
+              <small className="te">అమ్మ ఆవకాయ అమృతం</small>
             </span>
           </Link>
           <form ref={formRef} className="search" role="search" action="#shop" onSubmit={submit}>

@@ -39,7 +39,7 @@ export default function Home() {
             </p>
             <div className="hero-ctas">
               <Link className="btn btn-primary" href="/#shop">Shop all pickles</Link>
-              <a className="btn btn-wa" href={waLink('Hello Amurutha Pickles! I would like to place an order.')} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn-wa" href={waLink('Hello Amma Avakaya Amrutham! I would like to place an order.')} target="_blank" rel="noopener noreferrer">
                 <Icon name="wa" />
                 Order on WhatsApp
               </a>
@@ -119,7 +119,7 @@ export default function Home() {
           <div className="about-copy">
             <SectionHead title="Our story" te="దేశీ రుచులు.. ఇంటి వంటలు" align="left" />
             <p>
-              Every jar of Amurutha Pickles is made in a Telugu home kitchen with traditional Andhra recipes: good
+              Every jar from Amma Avakaya Amrutham is made in a Telugu home kitchen with traditional Andhra recipes: good
               produce, spices, salt and oil, and plenty of patience.
             </p>
             <p>Nothing artificial goes in. No preservatives, no shortcuts, just the taste you remember from Amma&apos;s kitchen.</p>
@@ -152,7 +152,7 @@ export default function Home() {
           <div className="contact-card">
             <span className="lbl">WhatsApp orders and enquiries</span>
             <b className="contact-phone">{WHATSAPP_DISPLAY}</b>
-            <a className="btn btn-wa btn-block" href={waLink('Hello Amurutha Pickles! I have a question.')} target="_blank" rel="noopener noreferrer">
+            <a className="btn btn-wa btn-block" href={waLink('Hello Amma Avakaya Amrutham! I have a question.')} target="_blank" rel="noopener noreferrer">
               <Icon name="wa" />
               Chat on WhatsApp
             </a>

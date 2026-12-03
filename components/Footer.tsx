@@ -8,7 +8,7 @@ export default function Footer() {
       <div className="wrap fcols">
         <div className="fbrand">
           <img src={img('logo')} alt="" width={72} height={72} />
-          <b>Amurutha Pickles</b>
+          <b>Amma Avakaya Amrutham</b>
           <span className="te">అమ్మ! ఆవకాయ.. అమృతం!</span>
           <p>Traditional Andhra pickles, homemade with love and no preservatives.</p>
         </div>
@@ -37,7 +37,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="fbar">
-        <div className="wrap">© {new Date().getFullYear()} Amurutha Pickles · <span className="te">తెలుగింటి పచ్చళ్ళు</span></div>
+        <div className="wrap">© {new Date().getFullYear()} Amma Avakaya Amrutham · <span className="te">తెలుగింటి పచ్చళ్ళు</span></div>
       </div>
     </footer>
   );

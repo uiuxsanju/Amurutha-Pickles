@@ -1,8 +1,8 @@
-# Amurutha Pickles
+# Amma Avakaya Amrutham
 
 అమ్మ! ఆవకాయ.. అమృతం! – తెలుగింటి పచ్చళ్ళు
 
-Next.js website for Amurutha homemade Telugu pickles. Customers browse 22 veg and non-veg pickles, choose ½ kg or 1 kg, and order on WhatsApp (+91 91827 58342), either one item at a time or as a combined cart order.
+Next.js website for Amma Avakaya Amrutham homemade Telugu pickles. Customers browse 22 veg and non-veg pickles, choose ½ kg or 1 kg, and order on WhatsApp (+91 91827 58342), either one item at a time or as a combined cart order.
 
 ## Run locally
 ```bash
